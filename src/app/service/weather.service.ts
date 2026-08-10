@@ -1,10 +1,13 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+
 import { environment } from '../../environments/environment';
+import { WeatherData } from '../types/weather';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class WeatherService {
   private apiKey = environment.weatherApiKey;
@@ -12,8 +15,8 @@ export class WeatherService {
 
   constructor(private http: HttpClient) {}
 
-  getWeather(city: string): Observable<any> {
+  getWeather(city: string): Observable<WeatherData> {
     const url = `${this.apiUrl}?q=${city}&appid=${this.apiKey}&units=metric&lang=en`;
-    return this.http.get<any>(url);
+    return this.http.get<WeatherData>(url);
   }
 }
