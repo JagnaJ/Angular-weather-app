@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
-import { WeatherService } from '../service/weather.service';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { isPlatformBrowser } from '@angular/common';
-import { Inject, PLATFORM_ID } from '@angular/core';
+
+import { WeatherService } from '../service/weather.service';
+import { WeatherData } from '../types/weather';
 
 @Component({
   selector: 'app-search',
@@ -14,30 +14,32 @@ import { Inject, PLATFORM_ID } from '@angular/core';
 })
 export class SearchComponent {
   city: string = '';
-  weatherData: any = null;
+  weatherData: WeatherData | null = null;
   cityHistory: string[] = [];
   theme: string = 'light-theme';
 
-  constructor(private weatherService: WeatherService, @Inject(PLATFORM_ID) private platformId: Object
-) {}
+  constructor(
+    private weatherService: WeatherService,
+    @Inject(PLATFORM_ID) private platformId: Object,
+  ) {}
 
-ngOnInit() {
-  if (isPlatformBrowser(this.platformId)) {
-    const savedHistory = localStorage.getItem('cityHistory');
-    if (savedHistory) {
-      this.cityHistory = JSON.parse(savedHistory);
-    }
+  ngOnInit() {
+    if (isPlatformBrowser(this.platformId)) {
+      const savedHistory = localStorage.getItem('cityHistory');
+      if (savedHistory) {
+        this.cityHistory = JSON.parse(savedHistory);
+      }
 
-    const savedTheme = localStorage.getItem('theme');
-    this.theme = savedTheme ? savedTheme : 'light-theme';
-    document.body.className = this.theme;
-    const savedCity = localStorage.getItem('selectedCity');
+      const savedTheme = localStorage.getItem('theme');
+      this.theme = savedTheme ? savedTheme : 'light-theme';
+      document.body.className = this.theme;
+      const savedCity = localStorage.getItem('selectedCity');
       if (savedCity) {
-        this.city = savedCity;  
-        this.searchWeather(); 
+        this.city = savedCity;
+        this.searchWeather();
+      }
     }
   }
-}
 
   searchWeather() {
     if (!this.city) return;
@@ -59,7 +61,7 @@ ngOnInit() {
   clearWeather() {
     this.weatherData = null;
     this.city = '';
-    localStorage.removeItem('selectedCity'); 
+    localStorage.removeItem('selectedCity');
   }
 
   clearInput() {
@@ -71,7 +73,7 @@ ngOnInit() {
     localStorage.removeItem('cityHistory');
     this.weatherData = null;
     this.city = '';
-    localStorage.removeItem('selectedCity');  
+    localStorage.removeItem('selectedCity');
   }
 
   searchWeatherFromHistory(city: string) {
@@ -85,10 +87,10 @@ ngOnInit() {
     localStorage.setItem('theme', this.theme);
   }
 
-  getWeatherIcon(weatherId: number): string {
+  getWeatherIcon(weatherId?: number): string {
     if (weatherId === 800) {
       return 'wi-day-sunny wi-animated';
-    } else if (weatherId >= 500 && weatherId < 600) {
+    } else if (weatherId !== undefined && weatherId >= 500 && weatherId < 600) {
       return 'wi-rain wi-animated';
     } else {
       return 'wi-cloudy wi-animated';
